@@ -1,2 +1,56 @@
-# portfolio-risk-lab
-Reproducible R case study: portfolio diversification, risk, return and drawdown using simulated returns.
+# Portfolio Risk Lab
+
+**A reproducible R learning project on portfolio diversification and risk.**
+
+## Research question
+
+How do different asset allocations change the return distribution, volatility, risk-adjusted performance and drawdown of a portfolio under a controlled simulation?
+
+## Method
+
+The analysis simulates 1,260 daily observations (five years of 252 trading observations) with a fixed random seed and correlated normal innovations.
+
+| Hypothetical asset | Annual arithmetic mean input | Annual volatility input |
+| --- | ---: | ---: |
+| Equity A | 8% | 20% |
+| Equity B | 6% | 16% |
+| Defensive | 3% | 7% |
+
+These are illustrative assumptions, not forecasts or estimates from historical securities. The assumed pairwise correlations are 0.65 (A/B), 0.15 (A/Defensive) and 0.20 (B/Defensive).
+
+| Portfolio | Equity A | Equity B | Defensive |
+| --- | ---: | ---: | ---: |
+| Concentrated equity | 100% | 0% | 0% |
+| Equal weight | 33.33% | 33.33% | 33.33% |
+| Balanced | 35% | 35% | 30% |
+
+Daily portfolio returns are the weighted sum of daily asset returns. Target weights are restored at every observation, without rebalancing costs.
+
+## Performance measures
+
+- **Annualized geometric return:** compound growth scaled to 252 observations.
+- **Annualized volatility:** daily standard deviation multiplied by the square root of 252.
+- **Sharpe ratio:** annualized arithmetic excess return divided by annualized volatility; the risk-free rate is assumed to be zero.
+- **Maximum drawdown:** most negative wealth-to-running-peak return, including initial wealth of one.
+- **Ending wealth:** cumulative growth of one unit of capital.
+
+## Reproduce the analysis
+
+Install R, then run the script in the repository root. No packages, paid data or API keys are required.
+
+```bash
+Rscript analysis.R
+```
+
+The script contains basic sanity checks for wealth compounding, drawdowns, portfolio weights and the concentrated portfolio.
+
+Expected generated outputs:
+
+- `output/portfolio_metrics.csv` — portfolio risk and performance comparison.
+- `output/portfolio_charts.pdf` — cumulative wealth and peak-to-trough drawdown charts.
+
+## Limitations and next steps
+
+This is an AI-assisted educational simulation, not an empirical investment backtest. The model assumes constant means, volatilities and correlations, normally distributed returns, daily rebalancing, and zero transaction costs and taxes. A single sample path is not evidence of reliable outperformance. The next step is sensitivity analysis across random seeds, covariance assumptions and realistic rebalancing costs, followed by an extension using data with appropriate redistribution rights.
+
+**Verification status:** the R script includes sanity checks, but has not yet been executed in an R runtime. No numerical results are claimed before execution.
