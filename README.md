@@ -49,8 +49,20 @@ Expected generated outputs:
 - `output/portfolio_metrics.csv` — portfolio risk and performance comparison.
 - `output/portfolio_charts.pdf` — cumulative wealth and peak-to-trough drawdown charts.
 
+## Research journal and independent cross-check
+
+Follow the project's [research journal](RESEARCH_LOG.md) for the analytical benchmarks and repeated-sample validation.
+
+On 31 December 2026, an independent Python implementation of the same hypothetical model passed checks across 2,000 five-year paths. To reproduce the numerical cross-check, install NumPy and run:
+
+```bash
+python validate_simulation.py
+```
+
+The script writes [validation_results.csv](validation_results.csv). It was tested using Python 3.12.16 and NumPy 2.3.5. See Chapter 1.2 in the journal for results, sampling uncertainty and limitations.
+
 ## Limitations and next steps
 
 This is an AI-assisted educational simulation, not an empirical investment backtest. The model assumes constant means, volatilities and correlations, normally distributed returns, daily rebalancing, and zero transaction costs and taxes. A single sample path is not evidence of reliable outperformance. The next step is sensitivity analysis across random seeds, covariance assumptions and realistic rebalancing costs, followed by an extension using data with appropriate redistribution rights.
 
-**Verification status:** the R script includes sanity checks, but has not yet been executed in an R runtime. No numerical results are claimed before execution.
+**Verification status:** the R script includes sanity checks, but has not yet been executed in an R runtime. The independent Python model has been executed and its results are documented above. The original R outputs remain unverified.
