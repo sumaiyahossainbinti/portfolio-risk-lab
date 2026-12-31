@@ -5,6 +5,7 @@
 1. [Portfolio risk foundations](README.md)
    - 29 December 2026: [Simulation baseline](analysis.R)
    - 30 December 2026: Chapter 1.1 — analytical benchmark (below)
+   - 31 December 2026: [Chapter 1.2: simulation validation and estimation uncertainty](#chapter-12-how-much-can-five-years-of-simulated-returns-tell-us)
 2. Real market evidence — planned
 3. Drivers of returns — planned
 4. Portfolio construction and evaluation — planned
@@ -27,3 +28,33 @@ These theoretical moments were independently calculated in JavaScript from the h
 The R simulation remains unverified at runtime; no external market observations were used in this installment.
 
 Next question: Does the R simulation reproduce these expected moments within reasonable sampling variation? Execute and validate the baseline before extending it to real market data.
+
+## Chapter 1.2: How much can five years of simulated returns tell us?
+
+31 December 2026
+
+Chapter 1.1 established theoretical expectations. The next question is whether repeated samples from the same model recover those expectations, and how uncertain a single sample can be.
+
+The independent [Python validation](validate_simulation.py) generates 2,000 separate paths of 1,260 daily observations each, using the same hypothetical means, volatilities, correlations and allocation rules as the R baseline. Each path starts afresh. The covariance is decomposed via Cholesky, and the daily portfolio returns use constant target weights. The random seed is 42. No market observations are used.
+
+| Allocation | Model mean | Mean across paths | Model volatility | Mean sampled volatility |
+|---|---:|---:|---:|---:|
+| Concentrated equity | 8.00% | 8.00% | 20.00% | 19.99% |
+| Equal weight | 5.67% | 5.73% | 11.58% | 11.58% |
+| Balanced | 5.80% | 5.86% | 12.04% | 12.03% |
+
+The averages are close to the analytical benchmarks. A second question matters more for interpreting one five-year sample:
+
+| Allocation | Standard error of estimated annual mean | Central 95% of simulated annual mean estimates | Theoretical 95% interval coverage |
+|---|---:|---:|---:|
+| Concentrated equity | 8.94 pp | -9.54% to 25.76% | 94.8% |
+| Equal weight | 5.18 pp | -4.32% to 15.88% | 95.0% |
+| Balanced | 5.38 pp | -4.73% to 16.39% | 94.9% |
+
+Under the iid normal model, the annualized arithmetic sample mean has standard error equal to annual volatility divided by the square root of the number of years. The wide intervals show why even five years can provide a noisy estimate of expected return. They describe the distribution of sample estimates under the stipulated model, not realized market performance or future return forecasts.
+
+**Verification:** Run with Python 3.12.16 and NumPy 2.3.5. All coded checks passed, including portfolio weights, positive-definite covariance, Cholesky reconstruction, analytical moments, mean-estimate coverage and mean sampled volatility. Two runs produced identical output locally. The full [results CSV](validation_results.csv) contains estimates in decimal units. The checks validate this independent implementation under model assumptions, not the R code itself. Rscript was unavailable in the execution environment; no claim is made that the R script ran successfully.
+
+**Limitations:** Gaussian independent returns, fixed parameters, daily rebalancing and no transaction costs or taxes are simplifications. Neither the Monte Carlo results nor the analytical benchmarks are evidence of real-market performance.
+
+**Next question:** Execute the original R baseline when an R runtime is available, check its outputs against the analytical moments and then investigate how correlation assumptions affect diversification.
