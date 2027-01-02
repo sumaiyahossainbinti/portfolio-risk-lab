@@ -80,3 +80,7 @@ Calculated directly from the covariance formula. At correlation +1 volatility eq
 A [GitHub Actions workflow](.github/workflows/r-validation.yml) has been added to run the original R script and check generated outputs. Workflow execution must be confirmed separately before claiming R validation passed.
 
 Next question: How does the three-asset portfolio respond to feasible joint correlation changes? Verify the R workflow result first.
+
+### Verification update (2 January 2027)
+
+[GitHub Actions run 1](https://github.com/sumaiyahossainbinti/portfolio-risk-lab/actions/runs/53304486796) succeeded for commit `43a2db2904dbb025ff84988b15a90cd580d0bff1`. This supersedes the earlier R runtime limitation. The workflow checks basic output validity, not agreement with theoretical moments. An independent arithmetic recalculation of the three model volatilities reproduced 0.2000000000, 0.1158447237 and 0.1203511529; the two-asset result at correlation 0.65 is 0.1637070554. No new market data or Monte Carlo execution is claimed. Next: inspect R output artifacts and automate Python regression tests.
