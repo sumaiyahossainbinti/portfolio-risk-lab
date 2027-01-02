@@ -6,6 +6,7 @@
    - 29 December 2026: [Simulation baseline](analysis.R)
    - 30 December 2026: Chapter 1.1 — analytical benchmark (below)
    - 31 December 2026: [Chapter 1.2: simulation validation and estimation uncertainty](#chapter-12-how-much-can-five-years-of-simulated-returns-tell-us)
+   - 2 January 2027: Chapter 1.3: correlation sensitivity (below)
 2. Real market evidence — planned
 3. Drivers of returns — planned
 4. Portfolio construction and evaluation — planned
@@ -58,3 +59,24 @@ Under the iid normal model, the annualized arithmetic sample mean has standard e
 **Limitations:** Gaussian independent returns, fixed parameters, daily rebalancing and no transaction costs or taxes are simplifications. Neither the Monte Carlo results nor the analytical benchmarks are evidence of real-market performance.
 
 **Next question:** Execute the original R baseline when an R runtime is available, check its outputs against the analytical moments and then investigate how correlation assumptions affect diversification.
+
+## Chapter 1.3: When does diversification weaken?
+
+2 January 2027
+
+Following Chapter 1.2, isolate the two equity assets from the original model and allocate 50% to each. Hold annual volatilities at 20% and 16%; vary their correlation. Portfolio variance is 0.0164 + 0.016 rho. This is a two-asset sensitivity exercise, not the original three-asset equal-weight portfolio.
+
+| Correlation | Annual volatility |
+|---:|---:|
+| -1.00 | 2.0000% |
+| -0.50 | 9.1652% |
+| 0.00 | 12.8062% |
+| 0.50 | 15.6205% |
+| 0.65 | 16.3707% |
+| 1.00 | 18.0000% |
+
+Calculated directly from the covariance formula. At correlation +1 volatility equals the weighted average (18%); at -1 it equals the absolute difference (2%). These are theoretical bounds under fixed marginal volatilities, not historical evidence. No external data were used.
+
+A [GitHub Actions workflow](.github/workflows/r-validation.yml) has been added to run the original R script and check generated outputs. Workflow execution must be confirmed separately before claiming R validation passed.
+
+Next question: How does the three-asset portfolio respond to feasible joint correlation changes? Verify the R workflow result first.
