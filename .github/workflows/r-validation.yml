@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   baseline:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -22,6 +22,9 @@ jobs:
           test -s output/portfolio_metrics.csv
           test -s output/portfolio_charts.pdf
           Rscript -e 'x <- read.csv("output/portfolio_metrics.csv"); stopifnot(nrow(x)==3, all(is.finite(as.matrix(x[,-1]))), all(x$annualized_volatility>0), all(x$max_drawdown<=0), all(x$ending_wealth>0))'
+      - name: Compare sampled moments with model
+        run: |
+          Rscript -e 'source("analysis.R"); cov_model <- outer(annual_vol, annual_vol) * cor_mat; target_vol <- sqrt(diag(weights %*% cov_model %*% t(weights))); target_mean <- as.vector(weights %*% annual_mean); actual_mean <- colMeans(portfolios) * days_per_year; actual_vol <- apply(portfolios, 2, sd) * sqrt(days_per_year); stopifnot(all(abs(actual_mean - target_mean) < 4 * target_vol / sqrt(n / days_per_year)), all(abs(actual_vol / target_vol - 1) < 0.10)); print(data.frame(target_mean, actual_mean, target_vol, actual_vol)); write.csv(data.frame(target_mean, actual_mean, target_vol, actual_vol), "output/model_comparison.csv"); sessionInfo()'
       - uses: actions/upload-artifact@v4
         with:
           name: portfolio-validation-output
