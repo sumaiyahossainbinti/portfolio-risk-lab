@@ -1,0 +1,28 @@
+name: R validation
+on:
+  push:
+    paths: ['analysis.R', '.github/workflows/r-validation.yml']
+  pull_request:
+    paths: ['analysis.R', '.github/workflows/r-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install R
+        run: sudo apt-get update && sudo apt-get install -y r-base
+      - name: Run baseline and embedded checks
+        run: Rscript analysis.R
+      - name: Verify generated outputs
+        run: |
+          test -s output/portfolio_metrics.csv
+          test -s output/portfolio_charts.pdf
+          Rscript -e 'x <- read.csv("output/portfolio_metrics.csv"); stopifnot(nrow(x)==3, all(is.finite(as.matrix(x[,-1]))), all(x$annualized_volatility>0), all(x$max_drawdown<=0), all(x$ending_wealth>0))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-validation-output
+          path: output/
